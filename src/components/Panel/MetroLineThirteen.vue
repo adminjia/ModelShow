@@ -9,21 +9,19 @@
                         <thead>
                             <tr>
                                 <th>序号</th>
-                                <th>点号</th>
-                                <th>X坐标</th>
-                                <th>Y坐标</th>
+                                <th>界址点号</th>
+                                <th>北纬（度分秒）</th>
+                                <th>东经（度分秒）</th>
                                 <th>H高程</th>
-                                <th>备注</th>
                             </tr>
                         </thead>
                         <tbody>
                             <tr v-for="(item, index) in coordinateList" :key="item.name">
                                 <td>{{ index + 1 }}</td>
                                 <td>{{ item.name }}</td>
-                                <td>{{ item.x }}</td>
-                                <td>{{ item.y }}</td>
+                                <td>{{ item.lat }}</td>
+                                <td>{{ item.lng }}</td>
                                 <td>{{ item.height }}</td>
-                                <td>{{ item.remark || '' }}</td>
                             </tr>
                         </tbody>
                     </table>
@@ -55,12 +53,19 @@
                 <div class="remark-box">
                     <div class="remark-title">附注：</div>
                     <div class="remark-item">
-                        <span class="remark-label">项目名称：</span>
-                        <span class="remark-value">深圳市城市轨道交通13号线二期（南延）工程</span>
+                        <span class="remark-value">宗海代码：440305009001GH00102</span>
                     </div>
                     <div class="remark-item">
-                        <span class="remark-label">不动产单元号：</span>
-                        <span class="remark-value">440305009001GH00102W00000000</span>
+                        <span class="remark-value">海域(海岛)管理号：2025C44030500386</span>
+                    </div>
+                    <div class="remark-item">
+                        <span class="remark-value">不动产单元号：440305009001GH00102W00000000</span>
+                    </div>
+                    <div class="remark-item">
+                        <span class="remark-value">本项目水面高程为1.6m</span>
+                    </div>
+                    <div class="remark-item">
+                        <span class="remark-value">本项目海底高程为-0.4m</span>
                     </div>
                 </div>
             </aside>
@@ -71,49 +76,45 @@
 <script setup>
 // 界址点坐标
 const coordinateList = [
-    { name: 'K1', x: '2487883.44', y: '493798.62', height: '-15.00' },
-    { name: 'K2', x: '2487859.08', y: '493736.02', height: '-15.00' },
-    { name: 'K3', x: '2487865.02', y: '493739.12', height: '-15.00' },
-    { name: 'K4', x: '2487873.97', y: '493742.87', height: '-15.00' },
-    { name: 'K5', x: '2487883.17', y: '493745.93', height: '-15.00' },
-    { name: 'K6', x: '2487890.83', y: '493747.99', height: '-15.00' },
-    { name: 'K7', x: '2487897.69', y: '493748.54', height: '-15.00' },
-    { name: 'K8', x: '2487903.99', y: '493748.05', height: '-15.00' },
-    { name: 'K9', x: '2487915.81', y: '493780.36', height: '-15.00' },
-    { name: 'K10', x: '2487902.77', y: '493801.68', height: '-15.00' },
-    { name: 'K11', x: '2487894.49', y: '493821.65', height: '-15.00' },
-    { name: 'K12', x: '2487893.61', y: '493825.93', height: '-15.00' },
-    { name: 'K13', x: '2487893.61', y: '493825.93', height: '-30.22' },
-    { name: 'K14', x: '2487894.49', y: '493821.65', height: '-30.22' },
-    { name: 'K15', x: '2487902.77', y: '493801.68', height: '-30.22' },
-    { name: 'K16', x: '2487915.81', y: '493780.36', height: '-30.22' },
-    { name: 'K17', x: '2487903.99', y: '493748.05', height: '-30.22' },
-    { name: 'K18', x: '2487897.69', y: '493748.54', height: '-30.22' },
-    { name: 'K19', x: '2487890.83', y: '493747.99', height: '-30.22' },
-    { name: 'K20', x: '2487883.17', y: '493745.93', height: '-30.22' },
-    { name: 'K21', x: '2487873.97', y: '493742.87', height: '-30.22' },
-    { name: 'K22', x: '2487865.02', y: '493739.12', height: '-30.22' },
-    { name: 'K23', x: '2487859.08', y: '493736.02', height: '-30.22' },
-    { name: 'K24', x: '2487883.44', y: '493798.62', height: '-30.22' },
+    { name: 'K1', lat: '22°29′18.222″', lng: '113°56′23.052″', height: '-16.88' },
+    { name: 'K2', lat: '22°29′17.429″', lng: '113°56′20.863″', height: '-15.00' },
+    { name: 'K3', lat: '22°29′17.622″', lng: '113°56′20.971″', height: '-15.14' },
+    { name: 'K4', lat: '22°29′17.913″', lng: '113°56′21.102″', height: '-15.33' },
+    { name: 'K5', lat: '22°29′18.212″', lng: '113°56′21.209″', height: '-15.67' },
+    { name: 'K6', lat: '22°29′18.461″', lng: '113°56′21.281″', height: '-15.80' },
+    { name: 'K7', lat: '22°29′18.684″', lng: '113°56′21.300″', height: '-15.89' },
+    { name: 'K8', lat: '22°29′18.889″', lng: '113°56′21.283″', height: '-15.94' },
+    { name: 'K9', lat: '22°29′19.274″', lng: '113°56′22.413″', height: '-16.89' },
+    { name: 'K10', lat: '22°29′18.850″', lng: '113°56′23.159″', height: '-17.18' },
+    { name: 'K11', lat: '22°29′18.581″', lng: '113°56′23.858″', height: '-17.26' },
+    { name: 'K12', lat: '22°29′18.553″', lng: '113°56′24.008″', height: '-17.72' },
+    { name: 'K13', lat: '22°29′18.553″', lng: '113°56′24.008″', height: '-30.22' },
+    { name: 'K14', lat: '22°29′18.581″', lng: '113°56′23.858″', height: '-29.76' },
+    { name: 'K15', lat: '22°29′18.850″', lng: '113°56′23.159″', height: '-29.68' },
+    { name: 'K16', lat: '22°29′19.274″', lng: '113°56′22.413″', height: '-29.39' },
+    { name: 'K17', lat: '22°29′18.889″', lng: '113°56′21.283″', height: '-28.44' },
+    { name: 'K18', lat: '22°29′18.684″', lng: '113°56′21.300″', height: '-28.39' },
+    { name: 'K19', lat: '22°29′18.461″', lng: '113°56′21.281″', height: '-28.30' },
+    { name: 'K20', lat: '22°29′18.212″', lng: '113°56′21.209″', height: '-28.17' },
+    { name: 'K21', lat: '22°29′17.913″', lng: '113°56′21.102″', height: '-27.83' },
+    { name: 'K22', lat: '22°29′17.622″', lng: '113°56′20.971″', height: '-27.64' },
+    { name: 'K23', lat: '22°29′17.429″', lng: '113°56′20.863″', height: '-27.50' },
+    { name: 'K24', lat: '22°29′18.222″', lng: '113°56′23.052″', height: '-29.38' },
 ];
 
 // 宗海基本信息
 const seaInfoList = [
     { label: '宗海权利人', value: '深圳市地铁集团有限公司' },
     { label: '权利设定方式', value: '底土' },
-    { label: '用海方式一级类', value: '构筑物' },
+    { label: '投影面积', value: '0.2249 公顷' },
     { label: '宗海位置', value: '深圳市南山区后海海域' },
     { label: '用海类型一级类', value: '交通运输用海' },
-    { label: '用海方式二级类', value: '跨海桥梁、海底隧道' },
+    { label: '体积', value: '28112.30 m³' },
     { label: '宗海用途', value: '交通运输用海' },
     { label: '用海类型二级类', value: '路桥用海' },
-    { label: '投影面积', value: '2249.74 m²' },
-    { label: '宗海数量', value: '1' },
-    { label: '用海空间层', value: '底土层' },
-    { label: '体积', value: '34241.00 m³' },
-    { label: '宗海面积', value: '0.2249公顷' },
-    { label: '高程区间', value: '-30.22～-15.00 m' },
     { label: '用海年限', value: '50年' },
+    { label: '用海方式（二级）', value: '跨海桥梁、海底隧道' },
+    { label: '用海空间层', value: '底土层' },
 ];
 
 </script>
