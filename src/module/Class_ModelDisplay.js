@@ -1,80 +1,92 @@
 import Class_Config from "module/Class_Config"
 
-// 直接加载
+// 模型
 const glbList = [
     {
         name: "地铁13号线宗海",
-        url: "./3D/地铁13号线宗海.glb",
-        position: {
-            lat: 22.488431,
-            lon: 113.939565,
-            height: -23.941817
-        }
+        data: [{
+            url: "./3D/地铁13号线宗海.glb",
+            position: {
+                lat: 22.488431,
+                lon: 113.939565,
+                height: -23.941817
+            }
+        }]
     },
     {
         name: "海底隧道1",
-        url: "./3D/海底隧道1.glb",
-        position: {
-            lat: 22.488149,
-            lon: 113.939499,
-            height: -10.300312
-        }
+        data: [{
+            url: "./3D/海底隧道1.glb",
+            position: {
+                lat: 22.488149,
+                lon: 113.939499,
+                height: -10.300312
+            }
+        }]
     },
     {
         name: "海底隧道2",
-        url: "./3D/海底隧道2.glb",
-        position: {
-            lat: 22.488392,
-            lon: 113.939565,
-            height: -8.999351
-        }
+        data: [{
+            url: "./3D/海底隧道2.glb",
+            position: {
+                lat: 22.488392,
+                lon: 113.939565,
+                height: -8.999351
+            }
+        }]
     },
     {
         name: "码头",
-        url: "./3D/码头.glb",
-        position: {
-            lat: 22.5296786701,
-            lon: 113.8840526034,
-            height: 0
-        }
+        data: [
+            {
+                url: "./3D/码头.glb",
+                position: {
+                    lat: 22.5296786701,
+                    lon: 113.8840526034,
+                    height: 0
+                }
+            },
+            {
+                url: "./3D/港池.glb",
+                position: {
+                    lat: 22.5296261090,
+                    lon: 113.8838322180,
+                    height: 0
+                }
+            }
+        ]
     },
     {
-        name: "港池",
-        url: "./3D/港池.glb",
-        position: {
-            lat: 22.5296261090,
-            lon: 113.8838322180,
-            height: 0
-        }
-    },
-    {
-        name: "疏浚1",
-        url: "./3D/疏浚1.glb",
-        position: {
-            lat: 22.5294043214,
-            lon: 113.8838064887,
-            height: 0
-        }
-    },
-    {
-        name: "疏浚2",
-        url: "./3D/疏浚2.glb",
-        position: {
-            lat: 22.5294438889,
-            lon: 113.8840522222,
-            height: 0
-        }
-    },
-    {
-        name: "疏浚3",
-        url: "./3D/疏浚3.glb",
-        position: {
-            lat: 22.5298648558,
-            lon: 113.8839581842,
-            height: 0
-        }
+        name: "疏浚",
+        data: [
+            {
+                url: "./3D/疏浚1.glb",
+                position: {
+                    lat: 22.5294043214,
+                    lon: 113.8838064887,
+                    height: 0
+                }
+            },
+            {
+                url: "./3D/疏浚2.glb",
+                position: {
+                    lat: 22.5294438889,
+                    lon: 113.8840522222,
+                    height: 0
+                }
+            },
+            {
+                url: "./3D/疏浚3.glb",
+                position: {
+                    lat: 22.5298648558,
+                    lon: 113.8839581842,
+                    height: 0
+                }
+            }
+        ]
     }
 ]
+// 默认加载模型
 const referenceModel = [
     {
         name: "望海路第二段",
@@ -95,9 +107,39 @@ const referenceModel = [
         }
     }
 ]
+
+// 单个模型实例化
+function createEntity(item) {
+    const viewer = Class_Config.Viewer
+    const position = Cesium.Cartesian3.fromDegrees(
+        item.position.lon,
+        item.position.lat,
+        item.position.height
+    )
+    return viewer.entities.add({
+        name: item.name,
+        position: position,
+        orientation: Cesium.Transforms.headingPitchRollQuaternion(
+            position,
+            new Cesium.HeadingPitchRoll(
+                Cesium.Math.toRadians(90),
+                Cesium.Math.toRadians(0),
+                Cesium.Math.toRadians(0)
+            )
+        ),
+        model: {
+            uri: item.url,
+            color: Cesium.Color.fromCssColorString('#00fff3'),
+            colorBlendMode: Cesium.ColorBlendMode.MIX,
+            colorBlendAmount: 1,
+            silhouette: true,
+            silhouetteColor: Cesium.Color.fromCssColorString('#00fff3'),
+            silhouetteSize: 2,
+        }
+    })
+}
 export default {
     LoadModel(params) {
-        // 查找对应模型
         const find = glbList.find(it => it.name === params)
         if (!find) {
             console.warn(`未找到模型: ${params}`)
@@ -106,43 +148,44 @@ export default {
 
         const viewer = Class_Config.Viewer
         viewer.entities.removeAll()
+        viewer.trackedEntity = undefined
+        
+        const items = find.data
+        // 加载
+        const entities = items.map(item => createEntity(item))
 
-        const position = Cesium.Cartesian3.fromDegrees(
-            find.position.lon,
-            find.position.lat,
-            find.position.height
-        )
+        if (entities.length === 0) return
 
-        const entity = viewer.entities.add({
-            name: find.name,
-            position: position,
-            orientation: Cesium.Transforms.headingPitchRollQuaternion(
-                position,
-                new Cesium.HeadingPitchRoll(
-                    Cesium.Math.toRadians(90),
-                    Cesium.Math.toRadians(0),
-                    Cesium.Math.toRadians(0)
+        // 相机定位
+        if (entities.length === 1) {
+            const entity = entities[0]
+            viewer.trackedEntity = entity
+            viewer.flyTo(entity, {
+                duration: 1,
+                offset: new Cesium.HeadingPitchRange(
+                    Cesium.Math.toRadians(345.06),
+                    Cesium.Math.toRadians(-15)
                 )
-            ),
-            model: {
-                uri: find.url,
-                color: Cesium.Color.fromCssColorString('#00fff3'),
-                colorBlendMode: Cesium.ColorBlendMode.MIX,
-                colorBlendAmount: 1,
-                silhouette: true,
-                silhouetteColor: Cesium.Color.fromCssColorString('#00fff3'),
-                silhouetteSize: 2,
-            }
-        })
-
-        viewer.trackedEntity = entity
-        viewer.flyTo(entity, {
-            duration: 1,
-            offset: new Cesium.HeadingPitchRange(
-                Cesium.Math.toRadians(345.06),
-                Cesium.Math.toRadians(-15)
-            )
-        });
+            })
+        } else {
+            const spheres = items.map(item => new Cesium.BoundingSphere(
+                Cesium.Cartesian3.fromDegrees(
+                    item.position.lon,
+                    item.position.lat,
+                    item.position.height
+                ),
+                30
+            ))
+            const boundingSphere = Cesium.BoundingSphere.fromBoundingSpheres(spheres)
+            viewer.camera.flyToBoundingSphere(boundingSphere, {
+                duration: 1,
+                offset: new Cesium.HeadingPitchRange(
+                    Cesium.Math.toRadians(345.06),
+                    Cesium.Math.toRadians(-15),
+                    150
+                )
+            })
+        }
     },
     LoadReferenceModel() {
         const viewer = Class_Config.Viewer
