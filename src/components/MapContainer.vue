@@ -78,9 +78,9 @@ onMounted(() => {
     Cesium.ScreenSpaceEventType.LEFT_DOUBLE_CLICK
   );
   // 深度检测
-  viewer.scene.globe.depthTestAgainstTerrain = true;
+  viewer.scene.globe.depthTestAgainstTerrain = false;
   // 半透明
-  viewer.scene.globe.translucency.enabled = true;
+  viewer.scene.globe.translucency.enabled = false;
   viewer.scene.globe.translucency.frontFaceAlpha = 0.8;
   // 禁用相机对地形的碰撞
   viewer.scene.screenSpaceCameraController.enableCollisionDetection = false;

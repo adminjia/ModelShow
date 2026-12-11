@@ -1,71 +1,95 @@
 <template>
     <div class="metro-line-thirteen">
         <div class="model-page">
+            <div class="mobile-panel-switch" v-show="!mobileCollapsed">
+                <button type="button" :class="{ active: mobilePanel === 'coordinates' }"
+                    @click="switchMobilePanel('coordinates')">界址点坐标</button>
+                <button type="button" :class="{ active: mobilePanel === 'seaInfo' }"
+                    @click="switchMobilePanel('seaInfo')">宗海基本信息</button>
+            </div>
+
+            <!-- 手机端统一展开入口：折叠后只保留这一个按钮 -->
+            <button v-if="mobileCollapsed" type="button" class="mobile-expand-button" aria-label="展开信息面板"
+                title="展开信息面板" @click="mobileCollapsed = false">
+                <span class="toggle-icon">＋</span>
+                <span>展开</span>
+            </button>
+
             <!-- 左侧界址点坐标 -->
-            <aside class="sea-left-panel">
-                <div class="panel-title">界址点坐标</div>
-                <div class="table-scroll coordinate-scroll">
-                    <table class="info-table coordinate-table">
-                        <thead>
-                            <tr>
-                                <th>序号</th>
-                                <th>界址点号</th>
-                                <th>北纬（度分秒）</th>
-                                <th>东经（度分秒）</th>
-                                <th>H高程</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr v-for="(item, index) in coordinateList" :key="item.name">
-                                <td>{{ index + 1 }}</td>
-                                <td>{{ item.name }}</td>
-                                <td>{{ item.lat }}</td>
-                                <td>{{ item.lng }}</td>
-                                <td>{{ item.height }}</td>
-                            </tr>
-                        </tbody>
-                    </table>
+            <aside v-show="!mobileCollapsed" class="sea-panel sea-left-panel"
+                :class="{ 'is-collapsed': leftCollapsed, 'mobile-active': mobilePanel === 'coordinates' }">
+                <div class="panel-title">
+                    <span>界址点坐标</span>
+                    <button type="button" class="panel-toggle" :aria-expanded="!leftCollapsed"
+                        :title="leftCollapsed ? '展开面板' : '收起面板'" @click="togglePanel('left')">
+                        <span class="toggle-icon">{{ leftCollapsed ? '＋' : '－' }}</span>
+                        <span class="toggle-text">{{ leftCollapsed ? '展开' : '收起' }}</span>
+                    </button>
+                </div>
+                <div v-show="!leftCollapsed" class="panel-content">
+                    <div class="table-scroll coordinate-scroll">
+                        <table class="info-table coordinate-table">
+                            <thead>
+                                <tr>
+                                    <th>序号</th>
+                                    <th>界址点号</th>
+                                    <th>北纬（度分秒）</th>
+                                    <th>东经（度分秒）</th>
+                                    <th>H高程</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr v-for="(item, index) in coordinateList" :key="item.name">
+                                    <td>{{ index + 1 }}</td>
+                                    <td>{{ item.name }}</td>
+                                    <td>{{ item.lat }}</td>
+                                    <td>{{ item.lng }}</td>
+                                    <td>{{ item.height }}</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
                 </div>
             </aside>
 
             <!-- 右侧宗海基本信息 -->
-            <aside class="sea-right-panel">
-                <div class="panel-title">宗海基本信息</div>
-                <div class="table-scroll sea-info-scroll">
-                    <table class="info-table sea-info-table">
-                        <thead>
-                            <tr>
-                                <th>序号</th>
-                                <th>信息项</th>
-                                <th>信息值</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr v-for="(item, index) in seaInfoList" :key="item.label">
-                                <td>{{ index + 1 }}</td>
-                                <td class="info-label-cell">{{ item.label }}</td>
-                                <td class="info-value-cell">{{ item.value }}</td>
-                            </tr>
-                        </tbody>
-                    </table>
+            <aside v-show="!mobileCollapsed" class="sea-panel sea-right-panel"
+                :class="{ 'is-collapsed': rightCollapsed, 'mobile-active': mobilePanel === 'seaInfo' }">
+                <div class="panel-title">
+                    <span>宗海基本信息</span>
+                    <button type="button" class="panel-toggle" :aria-expanded="!rightCollapsed"
+                        :title="rightCollapsed ? '展开面板' : '收起面板'" @click="togglePanel('right')">
+                        <span class="toggle-icon">{{ rightCollapsed ? '＋' : '－' }}</span>
+                        <span class="toggle-text">{{ rightCollapsed ? '展开' : '收起' }}</span>
+                    </button>
                 </div>
-                <!-- 表格底部附注 -->
-                <div class="remark-box">
-                    <div class="remark-title">附注：</div>
-                    <div class="remark-item">
-                        <span class="remark-value">宗海代码：440305009001GH00102</span>
-                    </div>
-                    <div class="remark-item">
-                        <span class="remark-value">海域(海岛)管理号：2025C44030500386</span>
-                    </div>
-                    <div class="remark-item">
-                        <span class="remark-value">不动产单元号：440305009001GH00102W00000000</span>
-                    </div>
-                    <div class="remark-item">
-                        <span class="remark-value">本项目水面高程为1.6m</span>
-                    </div>
-                    <div class="remark-item">
-                        <span class="remark-value">本项目海底高程为-0.4m</span>
+                <div v-show="!rightCollapsed" class="panel-content sea-info-content">
+                    <div class="table-scroll sea-info-scroll">
+                        <table class="info-table sea-info-table">
+                            <thead>
+                                <tr>
+                                    <th>序号</th>
+                                    <th>信息项</th>
+                                    <th>信息值</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr v-for="(item, index) in seaInfoList" :key="item.label">
+                                    <td>{{ index + 1 }}</td>
+                                    <td class="info-label-cell">{{ item.label }}</td>
+                                    <td class="info-value-cell">{{ item.value }}</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <!-- 附注放在信息表格之后，随面板内容滚动到最底部 -->
+                        <div class="remark-box">
+                            <div class="remark-title">附注：</div>
+                            <div class="remark-item"><span class="remark-value">宗海代码：440305009001GH00102</span></div>
+                            <div class="remark-item"><span class="remark-value">海域(海岛)管理号：2025C44030500386</span></div>
+                            <div class="remark-item"><span class="remark-value">不动产单元号：440305009001GH00102W00000000</span></div>
+                            <div class="remark-item"><span class="remark-value">本项目水面高程为1.6m</span></div>
+                            <div class="remark-item"><span class="remark-value">本项目海底高程为-0.4m</span></div>
+                        </div>
                     </div>
                 </div>
             </aside>
@@ -74,6 +98,33 @@
 </template>
 
 <script setup>
+import { ref } from 'vue'
+
+// 面板折叠信息
+const leftCollapsed = ref(false)
+const rightCollapsed = ref(false)
+
+// 切换面板
+const mobilePanel = ref('coordinates')
+const mobileCollapsed = ref(false)
+const switchMobilePanel = (panel) => {
+    mobilePanel.value = panel
+}
+
+// 手机端统一折叠整个信息区域；电脑端仍然独立折叠左右面板
+const togglePanel = (side) => {
+    if (window.matchMedia('(max-width: 767px)').matches) {
+        mobileCollapsed.value = true
+        return
+    }
+
+    if (side === 'left') {
+        leftCollapsed.value = !leftCollapsed.value
+    } else {
+        rightCollapsed.value = !rightCollapsed.value
+    }
+}
+
 // 界址点坐标
 const coordinateList = [
     { name: 'K1', lat: '22°29′18.222″', lng: '113°56′23.052″', height: '-16.88' },
@@ -100,7 +151,7 @@ const coordinateList = [
     { name: 'K22', lat: '22°29′17.622″', lng: '113°56′20.971″', height: '-27.64' },
     { name: 'K23', lat: '22°29′17.429″', lng: '113°56′20.863″', height: '-27.50' },
     { name: 'K24', lat: '22°29′18.222″', lng: '113°56′23.052″', height: '-29.38' },
-];
+]
 
 // 宗海基本信息
 const seaInfoList = [
@@ -115,9 +166,9 @@ const seaInfoList = [
     { label: '用海年限', value: '50年' },
     { label: '用海方式（二级）', value: '跨海桥梁、海底隧道' },
     { label: '用海空间层', value: '底土层' },
-];
-
+]
 </script>
+
 <style lang="less" scoped>
 .metro-line-thirteen {
     .model-page {
@@ -129,15 +180,13 @@ const seaInfoList = [
         color: #eaf7ff;
         box-sizing: border-box;
 
-        // 左侧界址点坐标面板
-        .sea-left-panel {
+        // ===== 公共面板（左右两侧共用） =====
+        .sea-panel {
             position: absolute;
             top: 0;
-            left: 0;
-            width: clamp(320px, 22vw, 380px);
-            max-height: 72vh;
             display: flex;
             flex-direction: column;
+            max-height: 72vh;
             background: rgba(7, 27, 43, 0.90);
             border: 1px solid rgba(56, 208, 225, 0.55);
             border-radius: 6px;
@@ -148,12 +197,49 @@ const seaInfoList = [
             box-sizing: border-box;
             pointer-events: auto;
 
+            // 折叠态：只保留一个标题栏按钮
+            &.is-collapsed {
+                width: 154px;
+                height: 42px;
+                max-height: 42px;
+
+                .panel-title {
+                    justify-content: center;
+                    padding: 0 6px;
+                    border-bottom: 0;
+
+                    &::before,
+                    >span:first-child {
+                        display: none;
+                    }
+
+                    .panel-toggle {
+                        position: static;
+                        transform: none;
+                        width: 100%;
+                        height: 100%;
+                        border: 0;
+                        border-radius: 0;
+                        background: transparent;
+                        font-size: 13px;
+
+                        .toggle-icon {
+                            font-size: 17px;
+                        }
+                    }
+                }
+            }
+
+            // 面板标题栏
             .panel-title {
                 position: relative;
                 flex-shrink: 0;
                 height: 42px;
                 line-height: 42px;
                 padding: 0 14px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
                 text-align: center;
                 font-size: clamp(14px, 0.9vw, 17px);
                 font-weight: bold;
@@ -177,6 +263,51 @@ const seaInfoList = [
                 }
             }
 
+            // 面板展开/收起按钮
+            .panel-toggle {
+                position: absolute;
+                right: 8px;
+                top: 50%;
+                transform: translateY(-50%);
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                gap: 4px;
+                min-width: 54px;
+                height: 28px;
+                padding: 0 7px;
+                color: #9cf5fb;
+                font-size: 12px;
+                line-height: 1;
+                background: rgba(3, 31, 47, 0.55);
+                border: 1px solid rgba(89, 220, 232, 0.45);
+                border-radius: 4px;
+                cursor: pointer;
+                z-index: 3;
+                transition: background 0.2s, border-color 0.2s;
+
+                &:hover,
+                &:active {
+                    background: rgba(20, 126, 147, 0.55);
+                    border-color: rgba(89, 235, 245, 0.85);
+                }
+
+                .toggle-icon {
+                    font-size: 15px;
+                    font-weight: bold;
+                }
+            }
+
+            // 面板内容区
+            .panel-content {
+                display: flex;
+                flex: 1;
+                flex-direction: column;
+                min-height: 0;
+                overflow: hidden;
+            }
+
+            // 表格滚动容器
             .table-scroll {
                 width: 100%;
                 overflow: auto;
@@ -195,19 +326,19 @@ const seaInfoList = [
                     background: rgba(255, 255, 255, 0.04);
                 }
 
-                &.coordinate-scroll {
+                &.sea-info-scroll {
                     flex: 1;
                     min-height: 0;
                 }
             }
 
+            // 信息表格公共样式
             .info-table {
                 width: 100%;
                 border-collapse: separate;
                 border-spacing: 0;
                 table-layout: auto;
                 font-size: clamp(11px, 0.67vw, 13px);
-                white-space: nowrap;
 
                 th,
                 td {
@@ -250,122 +381,25 @@ const seaInfoList = [
             }
         }
 
-        // 右侧宗海基本信息面板
-        .sea-right-panel {
-            position: absolute;
-            top: 0;
-            right: 0;
-            width: clamp(300px, 24vw, 420px);
-            max-height: 72vh;
-            display: flex;
-            flex-direction: column;
-            background: rgba(7, 27, 43, 0.90);
-            border: 1px solid rgba(56, 208, 225, 0.55);
-            border-radius: 6px;
-            box-shadow:
-                0 4px 20px rgba(0, 0, 0, 0.30),
-                inset 0 0 18px rgba(28, 157, 190, 0.08);
-            overflow: hidden;
-            box-sizing: border-box;
-            pointer-events: auto;
-
-            .panel-title {
-                position: relative;
-                flex-shrink: 0;
-                height: 42px;
-                line-height: 42px;
-                padding: 0 14px;
-                text-align: center;
-                font-size: clamp(14px, 0.9vw, 17px);
-                font-weight: bold;
-                letter-spacing: 2px;
-                color: #e9fcff;
-                background: linear-gradient(90deg,
-                        rgba(9, 77, 103, 0.95),
-                        rgba(10, 111, 133, 0.88),
-                        rgba(9, 77, 103, 0.95));
-                border-bottom: 1px solid rgba(51, 213, 231, 0.55);
-
-                &::before {
-                    content: "";
-                    position: absolute;
-                    left: 14px;
-                    top: 13px;
-                    width: 3px;
-                    height: 16px;
-                    background: #36e4ee;
-                    border-radius: 2px;
-                }
-            }
-
-            .table-scroll {
-                width: 100%;
-                overflow: auto;
-
-                &::-webkit-scrollbar {
-                    width: 5px;
-                    height: 5px;
-                }
-
-                &::-webkit-scrollbar-thumb {
-                    background: rgba(57, 197, 217, 0.55);
-                    border-radius: 5px;
-                }
-
-                &::-webkit-scrollbar-track {
-                    background: rgba(255, 255, 255, 0.04);
-                }
-
-                &.sea-info-scroll {
-                    flex: 1;
-                    min-height: 0;
-                }
-            }
+        // ===== 左侧界址点坐标 =====
+        .sea-left-panel {
+            left: 0;
+            width: clamp(320px, 22vw, 380px);
 
             .info-table {
-                width: 100%;
-                border-collapse: separate;
-                border-spacing: 0;
-                table-layout: auto;
-                font-size: clamp(11px, 0.67vw, 13px);
+                white-space: nowrap;
+            }
+        }
 
+        // ===== 右侧宗海基本信息 =====
+        .sea-right-panel {
+            right: 0;
+            width: clamp(300px, 24vw, 420px);
+
+            .info-table {
                 th,
                 td {
-                    height: 30px;
                     padding: 4px 8px;
-                    text-align: center;
-                    box-sizing: border-box;
-                    border-right: 1px solid rgba(115, 184, 201, 0.20);
-                    border-bottom: 1px solid rgba(115, 184, 201, 0.20);
-                }
-
-                th {
-                    position: sticky;
-                    top: 0;
-                    z-index: 2;
-                    height: 34px;
-                    color: #7ceaf3;
-                    font-weight: bold;
-                    background: rgba(13, 62, 82, 0.98);
-                    border-bottom: 1px solid rgba(56, 214, 228, 0.45);
-                }
-
-                td {
-                    color: #e2f0f5;
-                    background: rgba(8, 32, 48, 0.78);
-                }
-
-                tbody tr:nth-child(even) td {
-                    background: rgba(22, 61, 78, 0.85);
-                }
-
-                tbody tr:hover td {
-                    color: #ffffff;
-                    background: rgba(13, 127, 151, 0.65);
-                }
-
-                tr:last-child td {
-                    border-bottom: none;
                 }
 
                 .info-label-cell {
@@ -408,11 +442,6 @@ const seaInfoList = [
                         margin-bottom: 0;
                     }
 
-                    .remark-label {
-                        flex-shrink: 0;
-                        color: #79cbdc;
-                    }
-
                     .remark-value {
                         flex: 1;
                         min-width: 0;
@@ -424,7 +453,39 @@ const seaInfoList = [
             }
         }
 
-        // 平板适配
+        // ===== 手机端统一展开按钮（仅在整体折叠后显示，默认隐藏） =====
+        .mobile-expand-button {
+            display: none;
+            pointer-events: auto;
+        }
+
+        // ===== 手机端切换按钮（默认隐藏） =====
+        .mobile-panel-switch {
+            display: none;
+
+            button {
+                flex: 1;
+                min-width: 0;
+                height: 34px;
+                padding: 0 6px;
+                color: #9ccbd4;
+                font-size: 13px;
+                background: transparent;
+                border: 1px solid transparent;
+                border-radius: 4px;
+                cursor: pointer;
+
+                &.active {
+                    color: #eaffff;
+                    font-weight: bold;
+                    background: linear-gradient(90deg, rgba(9, 91, 119, 0.95), rgba(10, 132, 151, 0.9));
+                    border-color: rgba(87, 225, 237, 0.65);
+                    box-shadow: inset 0 0 10px rgba(54, 228, 238, 0.12);
+                }
+            }
+        }
+
+        // ===== 平板适配 =====
         @media screen and (max-width: 1024px) {
             .sea-left-panel {
                 width: 40%;
@@ -437,21 +498,123 @@ const seaInfoList = [
             }
         }
 
-        // 手机适配
+        // ===== 手机适配：两组内容共用同一个面板，通过顶部按钮切换 =====
         @media screen and (max-width: 767px) {
-            .sea-left-panel {
+            // 整体折叠后的统一展开按钮
+            .mobile-expand-button {
+                position: absolute;
+                z-index: 30;
                 top: 8px;
                 left: 8px;
-                width: calc(100% - 16px);
-                max-height: 30vh;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                gap: 5px;
+                min-width: 76px;
+                height: 36px;
+                padding: 0 10px;
+                color: #eaffff;
+                font-size: 13px;
+                background: rgba(5, 28, 44, 0.96);
+                border: 1px solid rgba(56, 208, 225, 0.75);
+                border-radius: 6px;
+                box-shadow: 0 3px 14px rgba(0, 0, 0, 0.3);
+                cursor: pointer;
+
+                .toggle-icon {
+                    font-size: 18px;
+                    font-weight: bold;
+                    line-height: 1;
+                }
             }
 
-            .sea-right-panel {
-                top: auto;
-                bottom: 8px;
-                right: 8px;
+            // 顶部切换按钮
+            .mobile-panel-switch {
+                position: absolute;
+                z-index: 20;
+                top: 8px;
+                left: 50%;
+                transform: translateX(-50%);
+                display: flex;
                 width: calc(100% - 16px);
-                max-height: 40vh;
+                max-width: 420px;
+                padding: 3px;
+                gap: 3px;
+                pointer-events: auto;
+                background: rgba(5, 28, 44, 0.94);
+                border: 1px solid rgba(56, 208, 225, 0.65);
+                border-radius: 6px;
+                box-shadow: 0 3px 14px rgba(0, 0, 0, 0.3);
+            }
+
+            .sea-panel {
+                top: 52px;
+                left: 8px;
+                right: 8px;
+                bottom: auto;
+                width: auto;
+                max-height: calc(45vh - 52px);
+                height: auto;
+                border-radius: 6px;
+
+                .panel-title {
+                    justify-content: center;
+                    padding: 0 24px;
+                }
+
+                &:not(.mobile-active) {
+                    display: none;
+                }
+
+                // 手机端同样保留面板标题栏上的展开/折叠按钮
+                .panel-toggle {
+                    display: inline-flex;
+                    right: 7px;
+                    min-width: 58px;
+                    height: 26px;
+                    font-size: 11px;
+                }
+
+                &.is-collapsed {
+                    width: auto;
+                    height: 42px;
+                    max-height: 42px;
+
+                    .panel-title {
+                        justify-content: center;
+                        padding: 0 76px 0 24px;
+                        border-bottom: 0;
+
+                        &::before {
+                            display: block;
+                        }
+
+                        >span:first-child {
+                            display: inline;
+                        }
+
+                        .panel-toggle {
+                            position: absolute;
+                            transform: translateY(-50%);
+                            width: auto;
+                        }
+                    }
+                }
+            }
+
+            // 宗海信息表格和附注作为一个整体滚动，附注自然排在全部表格行之后
+            .sea-right-panel {
+                .sea-info-content {
+                    overflow-x: hidden;
+                    overflow-y: auto;
+                    -webkit-overflow-scrolling: touch;
+                }
+
+                .sea-info-scroll {
+                    flex: none;
+                    min-height: auto;
+                    overflow: visible;
+                }
             }
         }
     }
