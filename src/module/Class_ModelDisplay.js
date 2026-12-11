@@ -6,10 +6,27 @@ const glbList = [
         name: "地铁13号线宗海",
         data: [{
             url: "./3D/地铁13号线宗海.glb",
+            select: true,
             position: {
                 lat: 22.488431,
                 lon: 113.939565,
-                height: -23.941817
+                height: -22.6
+            }
+        }, {
+            url: "./3D/海底隧道1.glb",
+            select: false,
+            position: {
+                lat: 22.488149,
+                lon: 113.939499,
+                height: -10.300312
+            }
+        }, {
+            url: "./3D/海底隧道2.glb",
+            select: false,
+            position: {
+                lat: 22.488392,
+                lon: 113.939565,
+                height: -8.999351
             }
         }]
     },
@@ -17,6 +34,7 @@ const glbList = [
         name: "海底隧道1",
         data: [{
             url: "./3D/海底隧道1.glb",
+            select: false,
             position: {
                 lat: 22.488149,
                 lon: 113.939499,
@@ -28,6 +46,7 @@ const glbList = [
         name: "海底隧道2",
         data: [{
             url: "./3D/海底隧道2.glb",
+            select: false,
             position: {
                 lat: 22.488392,
                 lon: 113.939565,
@@ -40,6 +59,7 @@ const glbList = [
         data: [
             {
                 url: "./3D/码头.glb",
+                select: false,
                 position: {
                     lat: 22.5296786701,
                     lon: 113.8840526034,
@@ -48,6 +68,7 @@ const glbList = [
             },
             {
                 url: "./3D/港池.glb",
+                select: false,
                 position: {
                     lat: 22.5296261090,
                     lon: 113.8838322180,
@@ -61,6 +82,7 @@ const glbList = [
         data: [
             {
                 url: "./3D/疏浚1.glb",
+                select: false,
                 position: {
                     lat: 22.5294043214,
                     lon: 113.8838064887,
@@ -69,6 +91,7 @@ const glbList = [
             },
             {
                 url: "./3D/疏浚2.glb",
+                select: false,
                 position: {
                     lat: 22.5294438889,
                     lon: 113.8840522222,
@@ -77,6 +100,7 @@ const glbList = [
             },
             {
                 url: "./3D/疏浚3.glb",
+                select: false,
                 position: {
                     lat: 22.5298648558,
                     lon: 113.8839581842,
@@ -116,6 +140,10 @@ function createEntity(item) {
         item.position.lat,
         item.position.height
     )
+    let color = Cesium.Color.fromCssColorString('#00fff3')
+    if (item.select) {
+        color = Cesium.Color.fromCssColorString('#c30051')
+    }
     return viewer.entities.add({
         name: item.name,
         position: position,
@@ -129,11 +157,11 @@ function createEntity(item) {
         ),
         model: {
             uri: item.url,
-            color: Cesium.Color.fromCssColorString('#00fff3'),
+            color: color,
             colorBlendMode: Cesium.ColorBlendMode.MIX,
             colorBlendAmount: 1,
             silhouette: true,
-            silhouetteColor: Cesium.Color.fromCssColorString('#00fff3'),
+            silhouetteColor: color,
             silhouetteSize: 2,
         }
     })
@@ -149,7 +177,7 @@ export default {
         const viewer = Class_Config.Viewer
         viewer.entities.removeAll()
         viewer.trackedEntity = undefined
-        
+
         const items = find.data
         // 加载
         const entities = items.map(item => createEntity(item))
@@ -208,11 +236,11 @@ export default {
                 ),
                 model: {
                     uri: find.url,
-                    color: Cesium.Color.fromCssColorString('#5d7a8a'),
+                    color: Cesium.Color.fromCssColorString('#00fff3'),
                     colorBlendMode: Cesium.ColorBlendMode.MIX,
                     colorBlendAmount: 1,
                     silhouette: true,
-                    silhouetteColor: Cesium.Color.fromCssColorString('#3d5560'),
+                    silhouetteColor: Cesium.Color.fromCssColorString('#00fff3'),
                     silhouetteSize: 2,
                 }
             })
