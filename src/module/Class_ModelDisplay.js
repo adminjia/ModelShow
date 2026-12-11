@@ -202,7 +202,7 @@ function withVersion(url) {
 // 竖线转角阈值（度）
 const CORNER_ANGLE_THRESHOLD_DEGREES = 25
 // 相邻中点最小有效间距（米）
-const MIN_SEGMENT_DISTANCE_METERS = 0.5
+const MIN_SEGMENT_DISTANCE_METERS = 0.4
 // 顶/底横线是否首尾闭合
 const CLOSE_HORIZONTAL_LOOP = true
 
