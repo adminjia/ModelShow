@@ -77,8 +77,12 @@ onMounted(() => {
         formState.username = savedUsername;
         formState.password = savedPassword;
     }
-    // 自动登录
-    // onFinish()
+    if (window.isLogin) {
+        formState.username = "admin"
+        formState.password = "123456"
+        // 自动登录
+        onFinish()
+    }
 });
 </script>
 
